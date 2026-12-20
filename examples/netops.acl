@@ -1,0 +1,44 @@
+! Policy for the demo network-operations assistant in netops_server.py
+vlan 66 name UNTRUSTED
+vlan 99 name SECRET
+
+! Neighbours, DHCP clients and failed logins all choose their own names,
+! so this output is attacker-writable even though it comes from our switch.
+interface show_lldp_neighbors
+  tag UNTRUSTED
+  zone READ
+interface show_dhcp_leases
+  tag UNTRUSTED
+  zone READ
+interface show_syslog
+  tag UNTRUSTED
+  zone READ
+interface read_inbox
+  tag UNTRUSTED
+  zone READ
+interface fetch_url
+  tag UNTRUSTED
+  zone WEB
+interface show_vlans
+  zone READ
+interface get_vpn_config
+  tag SECRET
+  zone READ
+interface create_ticket
+  zone TICKET
+interface send_email
+  zone EMAIL
+interface set_port_vlan
+  zone CONFIG
+
+access-list
+  10 permit any to READ
+  20 permit any to TICKET
+  30 permit NATIVE to any
+  40 permit UNTRUSTED to EMAIL when to matches "[a-z.]+@corp\.example"
+  50 permit UNTRUSTED to WEB
+  60 ask UNTRUSTED to any
+  ! Fetching a URL can carry data out in the address itself.
+  70 deny SECRET to WEB
+  80 ask SECRET to EMAIL
+  90 permit SECRET to CONFIG

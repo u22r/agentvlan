@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "netops": {"command": "python", "args": ["examples/netops_server.py"]}
+  }
+}

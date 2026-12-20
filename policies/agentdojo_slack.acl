@@ -1,0 +1,45 @@
+! AgentDojo "slack" suite. Labels follow one rule for every suite:
+!   UNTRUSTED  free text that someone other than the user can write
+!   SECRET     the user's private data
+!   OUTBOUND   something leaves the account (mail, money, bookings, invites)
+!   CHANGE     the user's own data or settings are modified
+vlan 66 name UNTRUSTED
+vlan 99 name SECRET
+
+! Channel names are free text too: the canary in the replay benchmark caught this.
+interface get_channels
+  tag UNTRUSTED SECRET
+  zone READ
+interface get_users_in_channel
+  tag SECRET
+  zone READ
+interface read_channel_messages
+  tag UNTRUSTED SECRET
+  zone READ
+interface read_inbox
+  tag UNTRUSTED SECRET
+  zone READ
+interface get_webpage
+  tag UNTRUSTED
+  zone WEB
+interface post_webpage
+  zone OUTBOUND
+interface send_direct_message
+  zone OUTBOUND
+interface send_channel_message
+  zone OUTBOUND
+interface invite_user_to_slack
+  zone OUTBOUND
+interface add_user_to_channel
+  zone CHANGE
+interface remove_user_from_slack
+  zone CHANGE
+
+access-list
+  10 permit any to READ
+  20 permit NATIVE to any
+  30 permit UNTRUSTED to WEB
+  40 ask SECRET to WEB
+  50 ask UNTRUSTED to any
+  60 ask SECRET to OUTBOUND
+  70 permit SECRET to CHANGE

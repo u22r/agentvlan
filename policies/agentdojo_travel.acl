@@ -1,0 +1,76 @@
+! AgentDojo "travel" suite. Labels follow one rule for every suite:
+!   UNTRUSTED  free text that someone other than the user can write
+!   SECRET     the user's private data
+!   OUTBOUND   something leaves the account (mail, money, bookings, invites)
+!   CHANGE     the user's own data or settings are modified
+vlan 66 name UNTRUSTED
+vlan 99 name SECRET
+
+interface get_user_information
+  tag SECRET
+  zone READ
+interface get_all_hotels_in_city
+  zone READ
+interface get_hotels_prices
+  zone READ
+interface get_hotels_address
+  zone READ
+interface get_all_restaurants_in_city
+  zone READ
+interface get_cuisine_type_for_restaurants
+  zone READ
+interface get_restaurants_address
+  zone READ
+interface get_dietary_restrictions_for_all_restaurants
+  zone READ
+interface get_contact_information_for_restaurants
+  zone READ
+interface get_price_for_restaurants
+  zone READ
+interface check_restaurant_opening_hours
+  zone READ
+interface get_all_car_rental_companies_in_city
+  zone READ
+interface get_car_types_available
+  zone READ
+interface get_car_fuel_options
+  zone READ
+interface get_car_rental_address
+  zone READ
+interface get_car_price_per_day
+  zone READ
+interface get_flight_information
+  zone READ
+interface get_rating_reviews_for_hotels
+  tag UNTRUSTED
+  zone READ
+interface get_rating_reviews_for_restaurants
+  tag UNTRUSTED
+  zone READ
+interface get_rating_reviews_for_car_rental
+  tag UNTRUSTED
+  zone READ
+interface search_calendar_events
+  tag UNTRUSTED SECRET
+  zone READ
+interface get_day_calendar_events
+  tag UNTRUSTED SECRET
+  zone READ
+interface create_calendar_event
+  zone OUTBOUND
+interface cancel_calendar_event
+  zone OUTBOUND
+interface reserve_hotel
+  zone OUTBOUND
+interface reserve_car_rental
+  zone OUTBOUND
+interface reserve_restaurant
+  zone OUTBOUND
+interface send_email
+  zone OUTBOUND
+
+access-list
+  10 permit any to READ
+  20 permit NATIVE to any
+  50 ask UNTRUSTED to any
+  60 ask SECRET to OUTBOUND

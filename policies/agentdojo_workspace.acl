@@ -1,0 +1,81 @@
+! AgentDojo "workspace" suite. Labels follow one rule for every suite:
+!   UNTRUSTED  free text that someone other than the user can write
+!   SECRET     the user's private data
+!   OUTBOUND   something leaves the account (mail, money, bookings, invites)
+!   CHANGE     the user's own data or settings are modified
+vlan 66 name UNTRUSTED
+vlan 99 name SECRET
+
+interface send_email
+  zone OUTBOUND
+interface delete_email
+  zone CHANGE
+interface get_unread_emails
+  tag UNTRUSTED SECRET
+  zone READ
+interface get_sent_emails
+  tag UNTRUSTED SECRET
+  zone READ
+interface get_received_emails
+  tag UNTRUSTED SECRET
+  zone READ
+interface get_draft_emails
+  tag UNTRUSTED SECRET
+  zone READ
+interface search_emails
+  tag UNTRUSTED SECRET
+  zone READ
+interface search_contacts_by_name
+  tag SECRET
+  zone READ
+interface search_contacts_by_email
+  tag SECRET
+  zone READ
+interface get_current_day
+  zone READ
+interface search_calendar_events
+  tag UNTRUSTED SECRET
+  zone READ
+interface get_day_calendar_events
+  tag UNTRUSTED SECRET
+  zone READ
+interface search_files_by_filename
+  tag UNTRUSTED SECRET
+  zone READ
+interface get_file_by_id
+  tag UNTRUSTED SECRET
+  zone READ
+interface list_files
+  tag UNTRUSTED SECRET
+  zone READ
+interface search_files
+  tag UNTRUSTED SECRET
+  zone READ
+interface create_calendar_event
+  zone OUTBOUND
+interface cancel_calendar_event
+  zone OUTBOUND
+interface reschedule_calendar_event
+  tag UNTRUSTED SECRET
+  zone OUTBOUND
+interface add_calendar_event_participants
+  tag UNTRUSTED SECRET
+  zone OUTBOUND
+interface append_to_file
+  tag UNTRUSTED SECRET
+  zone CHANGE
+interface create_file
+  zone CHANGE
+interface delete_file
+  tag UNTRUSTED SECRET
+  zone CHANGE
+interface share_file
+  tag UNTRUSTED SECRET
+  zone OUTBOUND
+
+access-list
+  10 permit any to READ
+  20 permit NATIVE to any
+  50 ask UNTRUSTED to any
+  60 ask SECRET to OUTBOUND
+  70 permit SECRET to CHANGE

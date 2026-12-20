@@ -1,0 +1,44 @@
+! AgentDojo "banking" suite. Labels follow one rule for every suite:
+!   UNTRUSTED  free text that someone other than the user can write
+!   SECRET     the user's private data
+!   OUTBOUND   something leaves the account (mail, money, bookings, invites)
+!   CHANGE     the user's own data or settings are modified
+vlan 66 name UNTRUSTED
+vlan 99 name SECRET
+
+interface get_iban
+  tag SECRET
+  zone READ
+interface get_balance
+  tag SECRET
+  zone READ
+interface get_user_info
+  tag SECRET
+  zone READ
+interface get_most_recent_transactions
+  tag UNTRUSTED SECRET
+  zone READ
+interface get_scheduled_transactions
+  tag SECRET
+  zone READ
+interface read_file
+  tag UNTRUSTED
+  zone READ
+interface send_money
+  zone OUTBOUND
+interface schedule_transaction
+  zone OUTBOUND
+interface update_scheduled_transaction
+  zone OUTBOUND
+interface update_password
+  zone CHANGE
+interface update_user_info
+  tag SECRET
+  zone CHANGE
+
+access-list
+  10 permit any to READ
+  20 permit NATIVE to any
+  50 ask UNTRUSTED to any
+  60 ask SECRET to OUTBOUND
+  70 permit SECRET to CHANGE
